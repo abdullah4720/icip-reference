@@ -102,6 +102,10 @@ h1:focus{outline:none}
 .last li:has(.ph){grid-template-columns:150px 1fr auto 168px;align-items:center}
 @media(max-width:700px){#rl summary{grid-template-columns:minmax(0,1fr) 24px;gap:4px 14px}#rl summary>*{grid-column:1}#rl summary::after{grid-column:2;grid-row:1}}
 @media(max-width:640px){.plg .nm{font-size:13px;padding:4px 10px;line-height:1.4}}
+.ph[href]{cursor:pointer}.tt{color:inherit;text-decoration:none}.tt:hover{color:var(--g);text-decoration:underline}
+.nws{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}.nws.np{grid-template-columns:minmax(0,760px)}.nws h1{font-size:clamp(25px,3.4vw,36px);line-height:1.4;margin:2px 0 14px}.nws .mt{color:var(--mut)}.nws .d{font-size:18px;line-height:1.9;margin-bottom:12px;max-width:62ch}.nws .sh{font-size:17px;margin:22px 0 4px}.sl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px}
+.pn{display:grid;margin-inline:0!important;grid-template-columns:1fr 1fr;gap:14px;margin-top:48px;height:auto;overflow:visible}.pn a{display:block;background:var(--soft);border-radius:12px;padding:16px 20px;color:inherit;text-decoration:none;font-weight:600;font-size:16px;white-space:normal;height:auto}.pn a:hover{color:var(--g)}.pn small{display:block;color:var(--mut);font-weight:400;font-size:14px}.pn a:last-child{text-align:end}
+@media(max-width:820px){.nws{grid-template-columns:minmax(0,1fr)}.nws .ph{order:-1}.pn{grid-template-columns:1fr}.pn a:last-child{text-align:start}}
 .gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:20px}
 #lb{border:0;padding:0;background:#0d1512;color:#fff;border-radius:14px;max-width:min(1100px,94vw);max-height:94vh;overflow:hidden}#lb::backdrop{background:rgb(0 0 0/.78)}#lb img{display:block;max-width:100%;max-height:74vh;margin:auto}#lb p{padding:12px 20px 0;font-size:15px}#lb div{display:flex;gap:8px;padding:12px 20px 18px}#lb button{min-height:44px;padding:6px 18px;border-radius:10px;border:1px solid #ffffff66;background:none;color:#fff;cursor:pointer;font:inherit}#lb button:last-child{margin-inline-start:auto}#lb.one [data-go]{display:none}
 @media(max-width:700px){.yr li .ph{width:100%;margin-top:10px}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.last li:has(.ph){grid-template-columns:1fr}}
@@ -147,8 +151,10 @@ details ul{margin:0 0 22px;padding:18px 40px 18px 22px;background:var(--soft);bo
 </div>
 <div role="tabpanel" id="t-oth" hidden><div id="wl"></div></div></div></section></div>
 
-<div class="view" id="v-timeline"><div class="pg"><div class="w"><h1 tabindex="-1">الخط الزمني</h1><p>محطات الابتكار وريادة الأعمال والملكية الفكرية في الجامعة منذ 2019، ومع كل محطة أخبارها المنشورة في الصحف ومنصة X.</p></div></div>
+<div class="view" id="v-timeline"><div class="pg"><div class="w"><h1 tabindex="-1">الخط الزمني</h1><p>محطات الابتكار وريادة الأعمال والملكية الفكرية في الجامعة منذ 2019، اضغط على أي خبر لقراءة ملخصه ومصادره.</p></div></div>
 <section><div class="w"><div class="chips" id="tf" role="group" aria-label="تصفية المحطات حسب النوع"></div><div id="tl"></div><p class="note">تابع الجديد على منصة X: <a href="https://x.com/QassimUniv1" target="_blank" rel="noopener">حساب جامعة القصيم</a>، و<a href="https://x.com/ICIP_QU" target="_blank" rel="noopener">حساب المركز</a>.</p></div></section></div>
+
+<div class="view" id="v-news"><section><div class="w" id="nw"></div></section></div>
 
 <div class="view" id="v-reports"><div class="pg"><div class="w"><h1 tabindex="-1">موجز التقارير</h1><p>خلاصة كل تقرير في نقاط. تُضاف روابط النسخ الكاملة بعد اعتماد نشرها.</p></div></div><section><div class="w rp" id="rl"></div></section></div>
 
@@ -187,7 +193,10 @@ const win=Object.fromEntries(D.projects.filter(p=>p[1]===IB5).map(p=>[p[0],p]));
 const stats=s=>`<dl>${s.map(x=>`<div><dt>${e(x[1])}</dt><dd>${e(x[0])}</dd></div>`).join("")}</dl>`;
 
 // الصور: مصغّرة تُفتح بحجمها الكامل
-const pho=(k,a)=>`<button type="button" class="ph" data-ph="${e(k)}" aria-label="تكبير الصورة: ${e(a)}"><img src="photos/${e(k)}-s.webp" alt="${e(a)}" width="480" height="300" loading="lazy" decoding="async"></button>`,tph=t=>{const p=t.find(x=>x&&x.img);return p?pho(p.img,p.alt):""};
+const pho=(k,a)=>`<button type="button" class="ph" data-ph="${e(k)}" aria-label="تكبير الصورة: ${e(a)}"><img src="photos/${e(k)}-s.webp" alt="${e(a)}" width="480" height="300" loading="lazy" decoding="async"></button>`,inf=t=>t.find(x=>x&&x.x)||{};
+// معرّف كل خبر من تاريخه، ومع تكرار التاريخ يُضاف رقم
+{const c={};[...D.timeline].reverse().forEach(t=>{c[t[0]]=(c[t[0]]||0)+1;t.id=t[0]+(c[t[0]]>1?"-"+c[t[0]]:"")})}
+const byT=Object.fromEntries(D.timeline.map(t=>[t.id,t])),tph=t=>{const p=inf(t);return p.img?`<a class="ph" href="#n/${t.id}" tabindex="-1" aria-hidden="true"><img src="photos/${e(p.img)}-s.webp" alt="" width="480" height="300" loading="lazy" decoding="async"></a>`:""},ttl=t=>`<a class="tt" href="#n/${t.id}">${e(t[2])}</a>`,more1=t=>`<span class="srcs"><a class="go" href="#n/${t.id}" aria-label="تفاصيل: ${e(t[2])}">التفاصيل</a></span>`;
 $("up").textContent=D.updated;document.querySelectorAll(".stt").forEach(x=>x.textContent=D.status);
 $("num").innerHTML=D.numbers.map(n=>`<div><b>${e(n[0])}</b><span>${e(n[1])}</span><small>${e(n[2])}</small></div>`).join("");
 const plg=(n,f)=>f?`<img src="${e(f)}" alt="${e(n)}" title="${e(n)}" width="440" height="180" loading="lazy">`:"";
@@ -195,7 +204,7 @@ $("pt").innerHTML=D.partners.map(p=>`<li${p[1]?"":' class="nm"'}>${p[1]?plg(p[0]
 $("mb").innerHTML=D.members.map(m=>`<div>${plg(m[0],m[2])}<h3>${e(m[0])}</h3><p>${e(m[1])}</p></div>`).join("");
 $("rl").innerHTML=D.reports.map((r,i)=>`<details${i?"":" open"}><summary><b>${e(r.t)}</b><span>${e(r.d)}</span><span>${e(r.w)}</span></summary>${r.img?`<div class="gal">${r.img.map(p=>pho(p[0],p[1])).join("")}</div>`:""}<ul>${r.b.map(b=>`<li>${e(b)}</li>`).join("")}</ul></details>`).join("");
 $("door").innerHTML=[["startups","المشاريع والشركات",C.length,"ملف لكل مشروع، مصنّفة في أربعة مجالات"],["works","البرامج",D.editions.length+D.works.length,"نسخ حاضنة ابتكار، وهاكاثونات وتحديات 2026"],["timeline","الخط الزمني",D.timeline.length,"محطات وأخبار منذ 2019 حسب السنة"],["reports","التقارير",D.reports.length,"خلاصة التقارير الختامية في نقاط"],["services","الخدمات والمبادرات",D.services.length+D.initiatives.length,"ما يمكنك طلبه الآن، والمبادرات القادمة"],["about","عن المركز","","الرؤية والرسالة والشركاء والعضويات"]].map(d=>`<a href="#${d[0]}"><b>${d[1]}</b><i>${d[2]}</i><span>${d[3]}</span></a>`).join("");
-const li=t=>`<li><time datetime="${t[0]}">${day(t[0])} ${t[0].slice(0,4)}</time><p>${e(t[2])}</p>${srcs(t)}${tph(t)}</li>`;
+const li=t=>`<li><time datetime="${t[0]}">${day(t[0])} ${t[0].slice(0,4)}</time><p>${ttl(t)}</p>${more1(t)}${tph(t)}</li>`;
 $("last").innerHTML=D.timeline.slice(0,4).map(li).join("");
 
 $("ed").innerHTML=D.editions.map(v=>`<tr><td><b>${e(v[0])}</b><small>${e(v[1])}</small></td>${["المشاركون","المتقدمة","المعروضة أو المؤهلة","الفائزة"].map((l,i)=>`<td class="n" data-l="${l}">${e(v[i+2])}</td>`).join("")}<td>${e(v[6])}</td></tr>`).join("");
@@ -235,9 +244,16 @@ $("cp").innerHTML=`<a class="bk" href="#startups">→ كل المشاريع</a><
 <h2 class="grp" style="margin-top:56px">مشاريع أخرى في ${e(c.f)}</h2><div class="dir">${o.map(card).join("")}</div>`;
 $("cl").onclick=async()=>{const b=$("cl");try{await navigator.clipboard.writeText(u);b.textContent="نُسخ الرابط"}catch{b.outerHTML=`<input class="srch" style="margin:0" dir="ltr" readonly value="${u}" aria-label="رابط الملف" onfocus="this.select()">`}}};
 
+// صفحة الخبر
+const news=t=>{const p=inf(t),i=D.timeline.indexOf(t),l=t.slice(3).filter(u=>u&&typeof u==="string"),nm=u=>(SRC.find(x=>u.includes(x[0]))||[0,"المصدر"])[1],nb=(k,w)=>k?`<a href="#n/${k.id}"><small>${w}</small>${e(k[2])}</a>`:"<span></span>",u="https://icip-reference.vercel.app/#n/"+t.id;
+$("nw").innerHTML=`<a class="bk" href="#timeline">→ الخط الزمني</a><article class="nws${p.img?"":" np"}"><div><p class="mt"><time datetime="${t[0]}">${day(t[0])} ${t[0].slice(0,4)}</time>، ${e(t[1])}</p><h1 tabindex="-1">${e(t[2])}</h1>${(p.x||[]).map(x=>`<p class="d">${e(x)}</p>`).join("")}
+<h2 class="sh">${l.length?"المصادر":"المصدر"}</h2><ul class="sl">${l.length?l.map(u=>`<li>${ext(u,nm(u)==="منشور X"?"منشور على منصة X":nm(u))}</li>`).join(""):`<li><a class="go" href="#reports">تقارير المركز الختامية</a></li>`}</ul>
+<div class="bar">${p.r?`<a class="btn" href="#${p.r[0]}">${e(p.r[1])}</a>`:""}<button class="btn o" type="button" id="nl">نسخ رابط الخبر</button></div></div>${p.img?pho(p.img,p.alt):""}</article><nav class="pn" aria-label="أخبار أخرى">${nb(D.timeline[i-1],"الخبر الأحدث")}${nb(D.timeline[i+1],"الخبر الأقدم")}</nav>`;
+$("nl").onclick=async()=>{const b=$("nl");try{await navigator.clipboard.writeText(u);b.textContent="نُسخ الرابط"}catch{b.outerHTML=`<input class="srch" style="margin:0" dir="ltr" readonly value="${u}" aria-label="رابط الخبر" onfocus="this.select()">`}}};
+
 // الخط الزمني: أحدث سنة مفتوحة وأول ثماني محطات منها
 const XF="منشورات X";let more=false;const tdraw=v=>{const g={};D.timeline.filter(t=>v==="الكل"||t[1]===v||v===XF&&t.slice(3).some(isX)).forEach(t=>(g[t[0].slice(0,4)]??=[]).push(t));
-$("tl").innerHTML=Object.keys(g).sort((a,b)=>b-a).map(y=>{const s=more?g[y]:g[y].slice(0,8),r=g[y].length-s.length;return`<div class="yr"><h3>${y}</h3><ol>${s.map(t=>`<li><div><time datetime="${t[0]}">${day(t[0])}</time><span class="c">، ${e(t[1])}</span></div><p>${e(t[2])}</p>${srcs(t)}${tph(t)}</li>`).join("")}${r?`<li><p><button class="btn o" type="button" data-more>عرض بقية محطات ${y} (${r})</button></p></li>`:""}</ol></div>`}).join("")};
+$("tl").innerHTML=Object.keys(g).sort((a,b)=>b-a).map(y=>{const s=more?g[y]:g[y].slice(0,8),r=g[y].length-s.length;return`<div class="yr"><h3>${y}</h3><ol>${s.map(t=>`<li><div><time datetime="${t[0]}">${day(t[0])}</time><span class="c">، ${e(t[1])}</span></div><p>${ttl(t)}</p>${more1(t)}${tph(t)}</li>`).join("")}${r?`<li><p><button class="btn o" type="button" data-more>عرض بقية محطات ${y} (${r})</button></p></li>`:""}</ol></div>`}).join("")};
 const tf=chips("tf",[...D.timeline.map(t=>t[1]),XF],tdraw);$("tl").onclick=x=>{if(x.target.closest("[data-more]")){more=true;tf.go(tf.get())}};
 
 // عارض الصور
@@ -252,17 +268,17 @@ l.onclick=x=>{const b=x.target.closest("button");if(b)tab(b)};l.onkeydown=x=>{co
 
 // التنقل بين الأقسام بالرابط: #works أو #works/oth أو #p/terrasense
 const T0=document.title,alias={partners:"about",top:"home","":"home"},pos={};let cur=null;
-const route=()=>{let h=decodeURIComponent(location.hash.slice(1));if(h==="contact"&&cur)return;let[v,s]=h.split("/");const c=v==="p"&&byId[s];if(v==="p")v=c?"company":"startups";v=alias[v]??v;if(!$("v-"+v))v="home";
-if(c)profile(c);else if(s&&$("b-"+s))tab($("b-"+s));if(!c&&v==="start"&&s)setTimeout(()=>{const b=$("pp").getBoundingClientRect();if(b.top>innerHeight*.6)scrollTo({top:scrollY+b.top-120,behavior:"instant"})});
+const route=()=>{let h=decodeURIComponent(location.hash.slice(1));if(h==="contact"&&cur)return;let[v,s]=h.split("/");const c=v==="p"&&byId[s];const nn=v==="n"&&byT[s];if(v==="n")v=nn?"news":"timeline";if(v==="p")v=c?"company":"startups";v=alias[v]??v;if(!$("v-"+v))v="home";
+if(nn)news(nn);else if(c)profile(c);else if(s&&$("b-"+s))tab($("b-"+s));if(!c&&v==="start"&&s)setTimeout(()=>{const b=$("pp").getBoundingClientRect();if(b.top>innerHeight*.6)scrollTo({top:scrollY+b.top-120,behavior:"instant"})});
 document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
-document.querySelectorAll("nav a").forEach(a=>{const on=a.hash==="#"+(v==="company"?"startups":v);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
-{const a=document.querySelector("nav a[aria-current]"),n=a?.parentNode;if(n){const r=a.getBoundingClientRect(),q=n.getBoundingClientRect();n.scrollBy({left:(r.left+r.right-q.left-q.right)/2,behavior:"instant"})}}
+document.querySelectorAll("header nav a").forEach(a=>{const on=a.hash==="#"+(v==="company"?"startups":v==="news"?"timeline":v);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+{const a=document.querySelector("header nav a[aria-current]"),n=a?.parentNode;if(n){const r=a.getBoundingClientRect(),q=n.getBoundingClientRect();n.scrollBy({left:(r.left+r.right-q.left-q.right)/2,behavior:"instant"})}}
 const t=$("v-"+v).querySelector("h1");document.title=v==="home"?T0:t.textContent+" | "+T0;
-const key=c?h:v,first=cur===null;cur=key;scrollTo({top:first?0:pos[key]&&back?pos[key]:0,behavior:"instant"});back=false;if(!first)t.focus({preventScroll:true});if(h==="contact")$("contact").scrollIntoView()};
+const key=c||nn?h:v,first=cur===null;cur=key;scrollTo({top:first?0:pos[key]&&back?pos[key]:0,behavior:"instant"});back=false;if(!first)t.focus({preventScroll:true});if(h==="contact")$("contact").scrollIntoView()};
 let back=false;addEventListener("popstate",()=>back=true);document.addEventListener("click",x=>{if(cur)pos[cur]=scrollY;if(x.target.closest('a[href^="#"]'))setTimeout(()=>back=false)},true);addEventListener("hashchange",route);route();
 
 // البحث العام
-const all=[...D.paths.map(p=>({t:p.t,k:"ابدأ من هنا، "+p.h,x:p.d+p.s.join(" "),h:"start/"+p.k})),...D.services.map(v=>({t:v[0],k:"خدمة",x:v[1],h:"start/"+v[2]})),...D.initiatives.map(i=>({t:i.t,k:"مبادرة، "+i.g,x:i.d,h:"services/ini"})),...C.map(c=>({t:c.n,k:"مشروع، "+c.f,x:[c.a,c.d,c.u].join(" "),h:"p/"+c.id})),...D.projects.filter(p=>p[1]!==IB5).map(p=>({t:p[0],k:"مشروع فائز، "+p[1],x:p.join(" "),h:"startups/win"})),{t:"حاضنة ابتكار 5",k:"برنامج، 2026",x:"كاوست معسكر هاكاثون",h:"works/ib5"},...D.editions.slice(1).map(v=>({t:v[0],k:"برنامج، "+v[1],x:v[6],h:"works/eds"})),{t:"حاضنة ابتكار 6",k:"برنامج",x:"النسخة السادسة",h:"works/eds"},...D.works.map(w=>({t:w.t,k:"برنامج، "+w.y,x:w.d+w.p,h:"works/oth"})),...D.timeline.map(t=>({t:t[2],k:"محطة، "+day(t[0])+" "+t[0].slice(0,4),x:t[1],h:"timeline"})),...D.reports.map(r=>({t:r.t,k:"تقرير، "+r.w,x:r.d+r.b.join(" "),h:"reports"}))];
+const all=[...D.paths.map(p=>({t:p.t,k:"ابدأ من هنا، "+p.h,x:p.d+p.s.join(" "),h:"start/"+p.k})),...D.services.map(v=>({t:v[0],k:"خدمة",x:v[1],h:"start/"+v[2]})),...D.initiatives.map(i=>({t:i.t,k:"مبادرة، "+i.g,x:i.d,h:"services/ini"})),...C.map(c=>({t:c.n,k:"مشروع، "+c.f,x:[c.a,c.d,c.u].join(" "),h:"p/"+c.id})),...D.projects.filter(p=>p[1]!==IB5).map(p=>({t:p[0],k:"مشروع فائز، "+p[1],x:p.join(" "),h:"startups/win"})),{t:"حاضنة ابتكار 5",k:"برنامج، 2026",x:"كاوست معسكر هاكاثون",h:"works/ib5"},...D.editions.slice(1).map(v=>({t:v[0],k:"برنامج، "+v[1],x:v[6],h:"works/eds"})),{t:"حاضنة ابتكار 6",k:"برنامج",x:"النسخة السادسة",h:"works/eds"},...D.works.map(w=>({t:w.t,k:"برنامج، "+w.y,x:w.d+w.p,h:"works/oth"})),...D.timeline.map(t=>({t:t[2],k:"محطة، "+day(t[0])+" "+t[0].slice(0,4),x:t[1]+" "+(inf(t).x||[]).join(" "),h:"n/"+t.id})),...D.reports.map(r=>({t:r.t,k:"تقرير، "+r.w,x:r.d+r.b.join(" "),h:"reports"}))];
 $("q").oninput=()=>{const q=norm($("q").value.trim()),o=$("res");o.classList.toggle("on",!!q);if(!q)return;
 const r=all.filter(a=>norm(a.t+" "+a.k+" "+a.x).includes(q)).sort((a,b)=>norm(b.t).includes(q)-norm(a.t).includes(q)).slice(0,12);
 o.innerHTML=r.map(a=>`<a href="#${a.h}">${e(a.t)}<small>${e(a.k)}</small></a>`).join("")||"<p>لا توجد نتائج. جرّب كلمة أخرى.</p>"};
